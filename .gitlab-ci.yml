@@ -1,4 +1,4 @@
-image: harbor-p01.vier.services/rnd_cvg/build:2025.08.05@sha256:ba5ba2eb0445d91f0d123bb2565ee881f9f1af4d56e8e09f4695518279357dd8
+image: harbor-p01.vier.services/dockerhub/eclipse-temurin:21.0.8_9-jdk-noble
 
 publish:
   script:
