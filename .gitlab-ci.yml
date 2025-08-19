@@ -1,0 +1,7 @@
+image: harbor-p01.vier.services/rnd_cvg/build:2025.08.05@sha256:ba5ba2eb0445d91f0d123bb2565ee881f9f1af4d56e8e09f4695518279357dd8
+
+publish:
+  script:
+    - ./gradlew publish -Pversion=$CI_COMMIT_TAG
+  rules:
+    - if: $CI_COMMIT_TAG

@@ -90,16 +90,18 @@ afterEvaluate {
 
 val testRepositoryDir = project.layout.buildDirectory.dir("testRepository")
 
+val gitlabAccessToken = System.getenv("CI_JOB_TOKEN")?.ifEmpty { null }
+
 publishing {
     repositories {
-        addSonatypeRepository()
-
-        /**
-         * Maven repository in build directory to check published artifacts.
-         */
         maven {
-            setUrl(testRepositoryDir)
-            name = "test"
+            url = uri("https://gitlab.vier.services/api/v4/projects/2940/packages/maven")
+            gitlabAccessToken?.let { token ->
+                credentials {
+                    username = "gitlab-ci-token"
+                    password = token
+                }
+            }
         }
     }
 }
