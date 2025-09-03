@@ -398,7 +398,7 @@ internal abstract class AbstractJsonLexer {
         }
         this.currentPosition = currentPosition + 1
         if (forbiddenChars in string) {
-            throw JsonDecodingException("Forbidden characters found in string: $string")
+            throw JsonDecodingException("Forbidden characters found in string: ${string.replace(forbiddenChars, "<here>")}")
         }
         return string
     }

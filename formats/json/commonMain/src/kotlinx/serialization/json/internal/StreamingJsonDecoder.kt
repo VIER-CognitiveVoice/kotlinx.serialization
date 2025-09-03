@@ -25,6 +25,7 @@ internal open class StreamingJsonDecoder(
     descriptor: SerialDescriptor,
     discriminatorHolder: DiscriminatorHolder?
 ) : JsonDecoder, ChunkedDecoder, AbstractDecoder() {
+    private val keysSet = mutableSetOf<String>()
     private val coercePrimitives = json.configuration.allowPrimitiveCoercion
 
     // A mutable reference to the discriminator that have to be skipped when in optimistic phase
@@ -226,6 +227,11 @@ internal open class StreamingJsonDecoder(
             if (!lexer.canConsumeValue()) break
 
             val key = decodeStringKey()
+            if (key in keysSet) {
+                throw SerializationException("Duplicate key '$key' found")
+            }
+            keysSet += key
+
             lexer.consumeNextToken(COLON)
             val index = descriptor.getJsonNameIndex(json, key)
             currentIndex = index

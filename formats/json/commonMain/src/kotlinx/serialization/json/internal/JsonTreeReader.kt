@@ -33,6 +33,9 @@ internal class JsonTreeReader(
             lexer.path.resetCurrentMapKey()
             // Read key and value
             val key = if (isLenient) lexer.consumeStringLenient() else lexer.consumeString()
+            if (key in result) {
+                throw SerializationException("Duplicate key '$key' found")
+            }
             lexer.consumeNextToken(TC_COLON)
 
             lexer.path.updateCurrentMapKey(key)
