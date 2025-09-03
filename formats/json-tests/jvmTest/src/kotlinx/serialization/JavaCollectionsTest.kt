@@ -17,6 +17,7 @@
 package kotlinx.serialization
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.test.typeTokenOf
 import org.junit.Test
 import java.util.HashMap
@@ -38,6 +39,23 @@ class JavaCollectionsTest {
         val linkedHashMap: LinkedHashMap<Int, String>,
         val kEntry: Map.Entry<Int, String>?
     )
+
+     @Test
+     @Suppress("JsonDuplicatePropertyKeys")
+     fun test() {
+         @Serializable
+         data class Foo(val foo: String)
+
+         assertFails {
+             Json.decodeFromString<Foo>("""{"foo": "bar", "foo": "bar"}""")
+         }
+         assertFails {
+             Json.decodeFromString<Map<String, String>>("""{"foo": "bar", "foo": "bar"}""")
+         }
+         assertFails {
+             Json.decodeFromString<JsonObject>("""{"foo": "bar", "foo": "bar"}""")
+         }
+     }
 
     @Test
     fun testJavaCollectionsInsideClass() {
