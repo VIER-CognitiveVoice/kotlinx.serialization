@@ -47,6 +47,8 @@ public class JsonConfiguration @OptIn(ExperimentalSerializationApi::class) inter
     public var classDiscriminatorMode: ClassDiscriminatorMode = ClassDiscriminatorMode.POLYMORPHIC,
     @ExperimentalSerializationApi
     public val allowPrimitiveCoercion: Boolean = true,
+    @ExperimentalSerializationApi
+    public val allowDuplicateKeys: Boolean = true,
 ) {
 
     /** @suppress Dokka **/

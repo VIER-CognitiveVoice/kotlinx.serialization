@@ -660,6 +660,8 @@ public class JsonBuilder internal constructor(json: Json) {
 
     public var allowPrimitiveCoercion: Boolean = json.configuration.allowPrimitiveCoercion
 
+    public var allowDuplicateKeys: Boolean = json.configuration.allowDuplicateKeys
+
     /**
      * Module with contextual and polymorphic serializers to be used in the resulting [Json] instance.
      *
@@ -698,7 +700,7 @@ public class JsonBuilder internal constructor(json: Json) {
             coerceInputValues, useArrayPolymorphism,
             classDiscriminator, allowSpecialFloatingPointValues, useAlternativeNames,
             namingStrategy, decodeEnumsCaseInsensitive, allowTrailingComma, allowComments, classDiscriminatorMode,
-            allowPrimitiveCoercion
+            allowPrimitiveCoercion, allowDuplicateKeys
         )
     }
 }

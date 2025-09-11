@@ -14,6 +14,7 @@ internal class JsonTreeReader(
 ) {
     private val isLenient = configuration.isLenient
     private val trailingCommaAllowed = configuration.allowTrailingComma
+    private val duplicateKeysAllowed = configuration.allowDuplicateKeys
     private var stackDepth = 0
 
     private fun readObject(): JsonElement = readObjectImpl {
@@ -33,8 +34,10 @@ internal class JsonTreeReader(
             lexer.path.resetCurrentMapKey()
             // Read key and value
             val key = if (isLenient) lexer.consumeStringLenient() else lexer.consumeString()
-            if (key in result) {
-                throw SerializationException("Duplicate key '$key' found")
+            if (!duplicateKeysAllowed) {
+                if (key in result) {
+                    throw SerializationException("Duplicate key '$key' found")
+                }
             }
             lexer.consumeNextToken(TC_COLON)
 

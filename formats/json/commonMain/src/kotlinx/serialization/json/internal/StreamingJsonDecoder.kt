@@ -227,10 +227,12 @@ internal open class StreamingJsonDecoder(
             if (!lexer.canConsumeValue()) break
 
             val key = decodeStringKey()
-            if (key in keysSet) {
-                throw SerializationException("Duplicate key '$key' found")
+            if (!json.configuration.allowDuplicateKeys) {
+                if (key in keysSet) {
+                    throw SerializationException("Duplicate key '$key' found")
+                }
+                keysSet += key
             }
-            keysSet += key
 
             lexer.consumeNextToken(COLON)
             val index = descriptor.getJsonNameIndex(json, key)
