@@ -778,7 +778,7 @@ internal abstract class AbstractJsonLexer {
             fail("Expected end of the $entity or comma")
         }
         val commaPosition = currentPosition
-        consumeNextToken() // consume comma
+        val _ = consumeNextToken() // consume comma
 
         val peeked = peekNextToken()
         if (peeked == charToTokenClass(expectedEnd) && !allowTrailing) {

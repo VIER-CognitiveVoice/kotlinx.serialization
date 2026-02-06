@@ -13,6 +13,7 @@ internal class JsonTreeReader(
 ) {
     private val isLenient = configuration.isLenient
     private val trailingCommaAllowed = configuration.allowTrailingComma
+    @OptIn(ExperimentalSerializationApi::class)
     private val duplicateKeysAllowed = configuration.allowDuplicateKeys
     private var stackDepth = 0
 
