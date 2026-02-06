@@ -484,11 +484,7 @@ public class JsonBuilder internal constructor(json: Json) {
      * Specifies indent string to use with [prettyPrint] mode.
      * Only whitespace characters are allowed: ' ', '\n', '\r' or '\t'.
      * 4 spaces by default.
-     *
-     * Experimentality note: this API is experimental because
-     * it is not clear whether this option has compelling use-cases.
      */
-    @ExperimentalSerializationApi
     public var prettyPrintIndent: String = json.configuration.prettyPrintIndent
 
     /**
@@ -595,7 +591,6 @@ public class JsonBuilder internal constructor(json: Json) {
      * json.decodeFromString<CaseSensitiveEnum>("ONE")
      * ```
      */
-    @ExperimentalSerializationApi
     public var decodeEnumsCaseInsensitive: Boolean = json.configuration.decodeEnumsCaseInsensitive
 
     /**
@@ -604,7 +599,6 @@ public class JsonBuilder internal constructor(json: Json) {
      * Does not affect encoding.
      * `false` by default.
      */
-    @ExperimentalSerializationApi
     public var allowTrailingComma: Boolean = json.configuration.allowTrailingComma
 
     /**
@@ -620,7 +614,6 @@ public class JsonBuilder internal constructor(json: Json) {
      *
      *  `false` by default.
      */
-    @ExperimentalSerializationApi
     public var allowComments: Boolean = json.configuration.allowComments
 
     /**

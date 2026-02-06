@@ -93,6 +93,7 @@ public fun PrimitiveSerialDescriptor(serialName: String, kind: PrimitiveKind): S
 /**
  * Factory to create a new descriptor that is identical to [original] except that the name is equal to [serialName].
  * Usually used when you want to serialize a type as another type, delegating implementation of `serialize` and `deserialize`.
+ * Do not use [serialName] that is equal to the name of [original] or other serializable classes.
  *
  * Example:
  * ```
@@ -353,7 +354,6 @@ public inline fun <reified T> ClassSerialDescriptorBuilder.element(
     element(elementName, descriptor, annotations, isOptional)
 }
 
-@OptIn(ExperimentalSerializationApi::class)
 internal class SerialDescriptorImpl(
     override val serialName: String,
     override val kind: SerialKind,
@@ -362,6 +362,7 @@ internal class SerialDescriptorImpl(
     builder: ClassSerialDescriptorBuilder
 ) : SerialDescriptor, CachedNames {
 
+    @OptIn(ExperimentalSerializationApi::class)
     override val annotations: List<Annotation> = builder.annotations
     override val serialNames: Set<String> = builder.elementNames.toHashSet()
 

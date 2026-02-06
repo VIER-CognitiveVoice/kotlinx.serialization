@@ -234,23 +234,18 @@ fun MavenPublication.signPublicationIfKeyPresent() {
     }
 }
 
-fun RepositoryHandler.addSonatypeRepository() {
-    maven {
-        url = mavenRepositoryUri()
-        credentials {
-            username = getSensitiveProperty("libs.sonatype.user")
-            password = getSensitiveProperty("libs.sonatype.password")
+// Artifacts are published to an intermediate repo (libs.repo.url) first,
+// and then deployed to the central portal.
+fun RepositoryHandler.addPublishingRepositoryIfPresent() {
+    val repositoryUrl = getSensitiveProperty("libs.repo.url")
+    if (!repositoryUrl.isNullOrBlank()) {
+        maven {
+            url = uri(repositoryUrl)
+            credentials {
+                username = getSensitiveProperty("libs.repo.user")
+                password = getSensitiveProperty("libs.repo.password")
+            }
         }
-    }
-}
-
-fun mavenRepositoryUri(): URI {
-    // TODO -SNAPSHOT detection can be made here as well
-    val repositoryId: String? = System.getenv("libs.repository.id")
-    return if (repositoryId == null) {
-        URI("https://oss.sonatype.org/service/local/staging/deploy/maven2/")
-    } else {
-        URI("https://oss.sonatype.org/service/local/staging/deployByRepositoryId/$repositoryId")
     }
 }
 
