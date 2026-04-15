@@ -42,6 +42,8 @@ public class JsonConfiguration @OptIn(ExperimentalSerializationApi::class) inter
     )
     public var classDiscriminatorMode: ClassDiscriminatorMode = ClassDiscriminatorMode.POLYMORPHIC,
     @ExperimentalSerializationApi
+    public var exceptionsWithDebugInfo: Boolean = true,
+    @ExperimentalSerializationApi
     public val allowPrimitiveCoercion: Boolean = true,
     @ExperimentalSerializationApi
     public val allowDuplicateKeys: Boolean = true,
@@ -55,7 +57,7 @@ public class JsonConfiguration @OptIn(ExperimentalSerializationApi::class) inter
                 "prettyPrintIndent='$prettyPrintIndent', coerceInputValues=$coerceInputValues, useArrayPolymorphism=$useArrayPolymorphism, " +
                 "classDiscriminator='$classDiscriminator', allowSpecialFloatingPointValues=$allowSpecialFloatingPointValues, " +
                 "useAlternativeNames=$useAlternativeNames, namingStrategy=$namingStrategy, decodeEnumsCaseInsensitive=$decodeEnumsCaseInsensitive, " +
-                "allowTrailingComma=$allowTrailingComma, allowComments=$allowComments, classDiscriminatorMode=$classDiscriminatorMode)"
+                "allowTrailingComma=$allowTrailingComma, allowComments=$allowComments, classDiscriminatorMode=$classDiscriminatorMode, exceptionsWithDebugInfo=$exceptionsWithDebugInfo)"
     }
 }
 
