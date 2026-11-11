@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.*
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
 
 /*
@@ -24,21 +25,47 @@ kotlin {
     linuxX64()
     linuxArm64()
     watchosSimulatorArm64()
-    watchosArm32()
+    // Starting from 2.5.0, watchosArm32 target is no longer supported.
+    // While there is a DSL to configure it, it won't let you configure the target.
+    // To prevent build failures in configurations where the project is built with the fresh Kotlin version,
+    // let's skip target's configuration.
+    // TODO: remove the block completely after updating to Kotlin 2.5
+    val languageVersion = overriddenLanguageVersion?.let(KotlinVersion::fromVersion) ?: KotlinVersion.DEFAULT
+    if (languageVersion < KotlinVersion.KOTLIN_2_5) {
+        @Suppress("DEPRECATION_ERROR", "DEPRECATION")
+        watchosArm32()
+    }
     watchosArm64()
     tvosSimulatorArm64()
     tvosArm64()
     iosArm64()
 
     // Tier 3
-    mingwX64()
+
+    // The PE default stack reserve is 1 MB, vs. 8 MB on Unix targets; deeply
+    // nested JSON tests overflow it.
+    mingwX64 {
+        binaries.withType<TestExecutable>().configureEach {
+            linkerOpts("-Wl,--stack,8388608")
+        }
+    }
     iosX64()
     watchosDeviceArm64()
+
+    // Deprecated
     // https://github.com/square/okio/issues/1242#issuecomment-1759357336
     if (doesNotDependOnOkio(project)) {
+        // Deprecated for removal: see KT-86581
+        // kotlin 2.5.0 - deprecated warning
+        // kotlin 2.5.20 - deprecated error
+        // kotlin 2.6.0 - removed
+        @Suppress("DEPRECATION", "DEPRECATION_ERROR")
         androidNativeArm32()
+        @Suppress("DEPRECATION", "DEPRECATION_ERROR")
         androidNativeArm64()
+        @Suppress("DEPRECATION", "DEPRECATION_ERROR")
         androidNativeX86()
+        @Suppress("DEPRECATION", "DEPRECATION_ERROR")
         androidNativeX64()
 
         // Deprecated, but not removed
@@ -46,7 +73,8 @@ kotlin {
         linuxArm32Hfp()
     }
 
-    // Deprecated
+    // Deprecated for removal: see KT-78660
+    // timeline: unknown, for additional information see the ticket 
     @Suppress("DEPRECATION", "DEPRECATION_ERROR")
     macosX64()
     @Suppress("DEPRECATION", "DEPRECATION_ERROR")

@@ -352,7 +352,7 @@ internal class CborParser(private val input: ByteArrayInput, private val verifyO
             readByte()
             return Triple(ans, null, collectedTags)
         } else {
-            val res = readUnsignedIntegerIgnoringMajorType { majorType.majorTypeName }
+            val res = readNumber()
             readByte()
             return Triple(null, res, collectedTags)
         }
@@ -637,18 +637,6 @@ internal class CborParser(private val input: ByteArrayInput, private val verifyO
     }
 }
 
-private val Int.majorTypeName: String
-    get() = when (this and MAJOR_TYPE_MASK) {
-        HEADER_BYTE_STRING -> "byte string"
-        HEADER_STRING -> "string"
-        HEADER_ARRAY -> "array"
-        HEADER_MAP -> "map"
-        HEADER_TAG -> "tag"
-        HEADER_POSITIVE.toInt() -> "unsigned integer"
-        HEADER_NEGATIVE.toInt() -> "negative integer"
-        else -> "<unknown>"
-    }
-
 private fun Iterable<ByteArray>.flatten(): ByteArray {
     val output = ByteArray(sumOf { it.size })
     var position = 0
@@ -665,6 +653,9 @@ private class CborMapReader(cbor: Cbor, decoder: CborParser) : CborListReader(cb
     override fun skipBeginToken(objectTags: ULongArray?) =
         setSize(parser.startMap(tags?.let { if (objectTags == null) it else ulongArrayOf(*it, *objectTags) }
             ?: objectTags) * 2)
+
+    override fun decodeCollectionSize(descriptor: SerialDescriptor): Int =
+        if (finiteMode) size / 2 else -1
 }
 
 private open class CborListReader(cbor: Cbor, decoder: CborParser) : CborReader(cbor, decoder) {
@@ -673,6 +664,8 @@ private open class CborListReader(cbor: Cbor, decoder: CborParser) : CborReader(
     override fun skipBeginToken(objectTags: ULongArray?) =
         setSize(parser.startArray(tags?.let { if (objectTags == null) it else ulongArrayOf(*it, *objectTags) }
             ?: objectTags))
+
+    override fun decodeCollectionSize(descriptor: SerialDescriptor): Int = size
 
     override fun decodeElementIndex(descriptor: SerialDescriptor): Int {
         return if (!finiteMode && parser.isEnd() || (finiteMode && ind >= size)) CompositeDecoder.DECODE_DONE else
