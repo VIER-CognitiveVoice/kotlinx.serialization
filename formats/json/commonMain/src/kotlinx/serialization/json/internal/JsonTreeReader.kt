@@ -16,7 +16,7 @@ internal class JsonTreeReader(
     private val trailingCommaAllowed = configuration.allowTrailingComma
     @OptIn(ExperimentalSerializationApi::class)
     private val duplicateKeysAllowed = configuration.allowDuplicateKeys
-    private var stackDepth = 0
+    @OptIn(ExperimentalSerializationApi::class)
     private val maxNestingDepth = configuration.maxNestingDepth
     private var stackDepth = lexer.path.currentDepth
 
