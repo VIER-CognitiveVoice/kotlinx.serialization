@@ -4,8 +4,8 @@
 
 package kotlinx.serialization.json.internal
 
-import kotlinx.serialization.*
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.*
 
 internal class JsonTreeReader(
@@ -28,13 +28,10 @@ internal class JsonTreeReader(
         readObjectImpl { callRecursive(Unit) }
 
     private inline fun readObjectImpl(reader: () -> JsonElement): JsonObject {
-        lexer.consumeNextToken(TC_BEGIN_OBJ)
-        lexer.path.pushDescriptor(JsonObjectSerializer.descriptor)
-
+        var lastToken = lexer.consumeNextToken(TC_BEGIN_OBJ)
         if (lexer.peekNextToken() == TC_COMMA) lexer.fail("Unexpected leading comma")
         val result = linkedMapOf<String, JsonElement>()
         while (lexer.canConsumeValue()) {
-            lexer.path.resetCurrentMapKey()
             // Read key and value
             val key = if (isLenient) lexer.consumeStringLenient() else lexer.consumeString()
             if (!duplicateKeysAllowed) {
@@ -43,42 +40,47 @@ internal class JsonTreeReader(
                 }
             }
             lexer.consumeNextToken(TC_COLON)
-
-            lexer.path.updateCurrentMapKey(key)
             val element = reader()
             result[key] = element
             // Verify the next token
-            lexer.consumeCommaOrPeekEnd(
-                allowTrailing = trailingCommaAllowed,
-                expectedEnd = '}',
-            )
+            lastToken = lexer.consumeNextToken()
+            when (lastToken) {
+                TC_COMMA -> Unit // no-op, can continue with `canConsumeValue` that verifies the token after comma
+                TC_END_OBJ -> break // `canConsumeValue` can return incorrect result, since it checks token _after_ TC_END_OBJ
+                else -> lexer.fail("Expected end of the object or comma")
+            }
         }
-
-        lexer.consumeNextToken(TC_END_OBJ)
-        lexer.path.popDescriptor()
-
+        // Check for the correct ending
+        if (lastToken == TC_BEGIN_OBJ) { // Case of empty object
+            lexer.consumeNextToken(TC_END_OBJ)
+        } else if (lastToken == TC_COMMA) { // Trailing comma
+            if (!trailingCommaAllowed) lexer.invalidTrailingComma()
+            lexer.consumeNextToken(TC_END_OBJ)
+        } // else unexpected token?
         return JsonObject(result)
     }
 
     private fun readArray(): JsonElement {
-        lexer.consumeNextToken(TC_BEGIN_LIST)
-        lexer.path.pushDescriptor(JsonArraySerializer.descriptor)
+        var lastToken = lexer.consumeNextToken()
         // Prohibit leading comma
         if (lexer.peekNextToken() == TC_COMMA) lexer.fail("Unexpected leading comma")
         val result = arrayListOf<JsonElement>()
         while (lexer.canConsumeValue()) {
-            lexer.path.updateDescriptorIndex(result.size)
             val element = read()
             result.add(element)
-            lexer.consumeCommaOrPeekEnd(
-                allowTrailing = trailingCommaAllowed,
-                expectedEnd = ']',
-                entity = "array"
-            )
+            lastToken = lexer.consumeNextToken()
+            if (lastToken != TC_COMMA) {
+                lexer.require(lastToken == TC_END_LIST) { "Expected end of the array or comma" }
+                break
+            }
         }
-        lexer.consumeNextToken(TC_END_LIST)
-        lexer.path.popDescriptor()
-
+        // Check for the correct ending
+        if (lastToken == TC_BEGIN_LIST) { // Case of empty object
+            lexer.consumeNextToken(TC_END_LIST)
+        } else if (lastToken == TC_COMMA) { // Trailing comma
+            if (!trailingCommaAllowed) lexer.invalidTrailingComma("array")
+            lexer.consumeNextToken(TC_END_LIST)
+        }
         return JsonArray(result)
     }
 
