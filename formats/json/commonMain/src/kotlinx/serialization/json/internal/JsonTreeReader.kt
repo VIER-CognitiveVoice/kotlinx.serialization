@@ -29,7 +29,7 @@ internal class JsonTreeReader(
 
     private inline fun readObjectImpl(reader: () -> JsonElement): JsonObject {
         lexer.consumeNextToken(TC_BEGIN_OBJ)
-        lexer.path.pushDescriptor(JsonObjectSerializer.descriptor)
+        lexer.path.pushDescriptor(JsonObjectSerializer.descriptor, checkNestingDepth = false)
 
         if (lexer.peekNextToken() == TC_COMMA) lexer.fail("Unexpected leading comma")
         val result = linkedMapOf<String, JsonElement>()
@@ -62,7 +62,7 @@ internal class JsonTreeReader(
 
     private fun readArray(): JsonElement {
         lexer.consumeNextToken(TC_BEGIN_LIST)
-        lexer.path.pushDescriptor(JsonArraySerializer.descriptor)
+        lexer.path.pushDescriptor(JsonArraySerializer.descriptor, checkNestingDepth = false)
 
         // Prohibit leading comma
         if (lexer.peekNextToken() == TC_COMMA) lexer.fail("Unexpected leading comma")

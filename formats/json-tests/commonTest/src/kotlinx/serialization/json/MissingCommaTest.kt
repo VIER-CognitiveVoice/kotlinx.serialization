@@ -97,6 +97,13 @@ class MissingCommaTest : JsonTestBase() {
     }
 
     @Test
+    fun nestedObjectWithSameKeysParses() = parametrizedTest { mode ->
+        val holder = default.decodeFromString<Holder>("""{"i":42,"c":{"i":"string"}}""", mode)
+        assertEquals(42, holder.i)
+        assertEquals("string", holder.c.i)
+    }
+
+    @Test
     fun missingCommaInUnknownKeys() {
         val m = "Unexpected JSON token at offset 17: Expected end of the object or comma at path: \$"
         val json = """{"i":"1","b":"2" "c":"2"}"""

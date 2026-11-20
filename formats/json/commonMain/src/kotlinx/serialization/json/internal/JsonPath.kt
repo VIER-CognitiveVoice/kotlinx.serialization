@@ -52,9 +52,9 @@ internal class JsonPath(configuration: JsonConfiguration) {
         private set
 
     // Invoked when class is started being decoded
-    fun pushDescriptor(sd: SerialDescriptor) {
+    fun pushDescriptor(sd: SerialDescriptor, checkNestingDepth: Boolean = true) {
         val depth = ++currentDepth
-        if (depth >= maxNestingDepth) {
+        if (checkNestingDepth && depth >= maxNestingDepth) {
             jsonTooNested(maxNestingDepth)
         }
         if (depth == currentObjectPath.size) {

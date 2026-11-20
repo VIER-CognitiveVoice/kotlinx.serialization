@@ -115,11 +115,8 @@ internal open class StreamingJsonDecoder(
                 descriptor,
                 discriminatorHolder
             )
-            else -> if (mode == newMode && json.configuration.explicitNulls) {
-                this
-            } else {
-                StreamingJsonDecoder(json, newMode, lexer, descriptor, discriminatorHolder)
-            }
+            // Always a fresh decoder: comma handling and duplicate key detection keep per-object state
+            else -> StreamingJsonDecoder(json, newMode, lexer, descriptor, discriminatorHolder)
         }
     }
 
