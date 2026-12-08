@@ -182,10 +182,10 @@ class JsonParserFailureModesTest : JsonTestBase() {
         assertFailsWithSerial("JsonDecodingException") { default.decodeFromString<StringWrapper>("""{"s":null}""", it) }
     }
 
-    private val rejectingX = Json { stringValidator = JsonStringValidator { if ('x' in it) "x is forbidden" else null } }
+    private val rejectingX = Json { stringProcessor = JsonStringProcessor { string, reject -> if ('x' in string) reject("x is forbidden") else string } }
 
     @Test
-    fun testStringValidator() = parametrizedTest {
+    fun testStringProcessorRejecting() = parametrizedTest {
         assertEquals(StringWrapper("abc"), rejectingX.decodeFromString<StringWrapper>("""{"s":"abc"}""", it))
         assertFailsWithMessage<SerializationException>("x is forbidden") {
             rejectingX.decodeFromString<StringWrapper>("""{"s":"axc"}""", it)
@@ -197,5 +197,14 @@ class JsonParserFailureModesTest : JsonTestBase() {
             rejectingX.decodeFromString<Map<String, String>>("""{"x":"a"}""", it)
         }
         assertEquals(StringWrapper("axc"), default.decodeFromString<StringWrapper>("""{"s":"axc"}""", it))
+    }
+
+    private val strippingX = Json { stringProcessor = JsonStringProcessor { string, _ -> string.replace("x", "") } }
+
+    @Test
+    fun testStringProcessorReplacing() = parametrizedTest {
+        assertEquals(StringWrapper("ac"), strippingX.decodeFromString<StringWrapper>("""{"s":"axc"}""", it))
+        assertEquals(StringWrapper("ac"), strippingX.decodeFromString<StringWrapper>("""{"s":"a\u0078c"}""", it))
+        assertEquals(mapOf("k" to "v"), strippingX.decodeFromString<Map<String, String>>("""{"kx":"vx"}""", it))
     }
 }

@@ -50,7 +50,7 @@ public class JsonConfiguration @OptIn(ExperimentalSerializationApi::class) inter
     @ExperimentalSerializationApi
     public val allowDuplicateKeys: Boolean = true,
     @ExperimentalSerializationApi
-    public val stringValidator: JsonStringValidator? = null,
+    public val stringProcessor: JsonStringProcessor? = null,
 ) {
 
     /** @suppress Dokka **/
@@ -62,7 +62,7 @@ public class JsonConfiguration @OptIn(ExperimentalSerializationApi::class) inter
                 "classDiscriminator='$classDiscriminator', allowSpecialFloatingPointValues=$allowSpecialFloatingPointValues, " +
                 "useAlternativeNames=$useAlternativeNames, namingStrategy=$namingStrategy, decodeEnumsCaseInsensitive=$decodeEnumsCaseInsensitive, " +
                 "allowTrailingComma=$allowTrailingComma, allowComments=$allowComments, classDiscriminatorMode=$classDiscriminatorMode, " +
-                "exceptionsWithDebugInfo=$exceptionsWithDebugInfo, maxNestingDepth=$maxNestingDepth, stringValidator=$stringValidator)"
+                "exceptionsWithDebugInfo=$exceptionsWithDebugInfo, maxNestingDepth=$maxNestingDepth, stringProcessor=$stringProcessor)"
     }
 }
 

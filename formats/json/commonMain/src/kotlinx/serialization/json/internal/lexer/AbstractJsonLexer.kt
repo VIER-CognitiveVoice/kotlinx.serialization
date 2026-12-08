@@ -396,12 +396,12 @@ internal abstract class AbstractJsonLexer(internal val configuration: JsonConfig
             decodedString(lastPosition, currentPosition)
         }
         this.currentPosition = currentPosition + 1
-        return validated(string, startPosition)
+        return processed(string, startPosition)
     }
 
-    protected fun validated(string: String, position: Int): String {
-        configuration.stringValidator?.validate(string)?.let { fail(it, position) }
-        return string
+    protected fun processed(string: String, position: Int): String {
+        val processor = configuration.stringProcessor ?: return string
+        return processor.process(string) { message -> fail(message, position) }
     }
 
     private fun appendEscape(lastPosition: Int, current: Int): Int {
