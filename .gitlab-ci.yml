@@ -1,7 +1,13 @@
 image: harbor-p01.vier.services/dockerhub/eclipse-temurin:21.0.8_9-jdk-noble
 
+# CVG only runs on the JVM: publish the root (Gradle module metadata), JVM and BOM publications, skip JS, Wasm and native
 publish:
   script:
-    - ./gradlew publish -Pversion=$CI_COMMIT_TAG
+    - >-
+      ./gradlew -Pversion=$CI_COMMIT_TAG
+      publishKotlinMultiplatformPublicationToMavenRepository
+      publishJvmPublicationToMavenRepository
+      publishMavenPublicationToMavenRepository
+      publishMavenBomPublicationToMavenRepository
   rules:
     - if: $CI_COMMIT_TAG
