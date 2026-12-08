@@ -107,7 +107,7 @@ internal open class StringJsonLexer(
             }
         }
         this.currentPosition = closingQuote + 1
-        return source.substring(current, closingQuote)
+        return validated(source.substring(current, closingQuote), current)
     }
 
     override fun consumeStringChunked(isLenient: Boolean, consumeChunk: (stringChunk: String) -> Unit) {

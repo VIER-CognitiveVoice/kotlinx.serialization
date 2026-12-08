@@ -363,12 +363,6 @@ internal abstract class AbstractJsonLexer(internal val configuration: JsonConfig
         return consumeKeyString()
     }
 
-    private val forbiddenChars = (0..<32)
-        .map { it.toChar() }
-        .filterNot { it.isWhitespace() }
-        .joinToString(prefix = "(", separator = "|", postfix = ")") { Regex.escape("$it") }
-        .toRegex()
-
     @JsName("consumeString2") // WA for JS issue
     protected fun consumeString(source: CharSequence, startPosition: Int, current: Int): String {
         var currentPosition = current
@@ -402,9 +396,11 @@ internal abstract class AbstractJsonLexer(internal val configuration: JsonConfig
             decodedString(lastPosition, currentPosition)
         }
         this.currentPosition = currentPosition + 1
-        if (forbiddenChars in string) {
-            throw decodingExceptionOf("Forbidden characters found in string: ${string.replace(forbiddenChars, "<here>")}")
-        }
+        return validated(string, startPosition)
+    }
+
+    protected fun validated(string: String, position: Int): String {
+        configuration.stringValidator?.validate(string)?.let { fail(it, position) }
         return string
     }
 

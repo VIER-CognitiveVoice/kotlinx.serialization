@@ -655,6 +655,13 @@ public class JsonBuilder internal constructor(json: Json) {
     public var allowDuplicateKeys: Boolean = json.configuration.allowDuplicateKeys
 
     /**
+     * Validates every decoded string, keys included. Decoding fails with the returned message if it isn't `null`.
+     * `null` by default.
+     */
+    @ExperimentalSerializationApi
+    public var stringValidator: JsonStringValidator? = json.configuration.stringValidator
+
+    /**
      * Module with contextual and polymorphic serializers to be used in the resulting [Json] instance.
      *
      * @see SerializersModule
@@ -738,7 +745,7 @@ public class JsonBuilder internal constructor(json: Json) {
             classDiscriminator, allowSpecialFloatingPointValues, useAlternativeNames,
             namingStrategy, decodeEnumsCaseInsensitive, allowTrailingComma, allowComments, classDiscriminatorMode,
             exceptionsWithDebugInfo, maxNestingDepth,
-            allowPrimitiveCoercion, allowDuplicateKeys,
+            allowPrimitiveCoercion, allowDuplicateKeys, stringValidator,
         )
     }
 }

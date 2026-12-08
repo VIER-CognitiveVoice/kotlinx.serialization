@@ -193,7 +193,7 @@ internal open class BufferedJsonLexer(
             }
         }
         this.currentPosition = closingQuote + 1
-        return substring(current, closingQuote)
+        return validated(substring(current, closingQuote), current)
     }
 
     override fun indexOf(char: Char, startPos: Int): Int {

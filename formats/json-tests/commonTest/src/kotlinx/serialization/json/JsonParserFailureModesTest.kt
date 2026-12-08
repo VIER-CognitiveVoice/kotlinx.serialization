@@ -181,4 +181,21 @@ class JsonParserFailureModesTest : JsonTestBase() {
         assertFailsWithSerial("JsonDecodingException") { default.decodeFromString<StringWrapper>("""{"s":{"s":"s"}}""", it) }
         assertFailsWithSerial("JsonDecodingException") { default.decodeFromString<StringWrapper>("""{"s":null}""", it) }
     }
+
+    private val rejectingX = Json { stringValidator = JsonStringValidator { if ('x' in it) "x is forbidden" else null } }
+
+    @Test
+    fun testStringValidator() = parametrizedTest {
+        assertEquals(StringWrapper("abc"), rejectingX.decodeFromString<StringWrapper>("""{"s":"abc"}""", it))
+        assertFailsWithMessage<SerializationException>("x is forbidden") {
+            rejectingX.decodeFromString<StringWrapper>("""{"s":"axc"}""", it)
+        }
+        assertFailsWithMessage<SerializationException>("x is forbidden") {
+            rejectingX.decodeFromString<StringWrapper>("""{"s":"a\u0078c"}""", it)
+        }
+        assertFailsWithMessage<SerializationException>("x is forbidden") {
+            rejectingX.decodeFromString<Map<String, String>>("""{"x":"a"}""", it)
+        }
+        assertEquals(StringWrapper("axc"), default.decodeFromString<StringWrapper>("""{"s":"axc"}""", it))
+    }
 }
