@@ -158,6 +158,10 @@ internal abstract class AbstractJsonLexer(internal val configuration: JsonConfig
     @JvmField
     val path = JsonPath(configuration)
 
+    // position to return to after peeking, buffered lexers keep the input from here on when refilling
+    @JvmField
+    protected var markedPosition: Int = -1
+
     @Suppress("NOTHING_TO_INLINE")
     protected inline fun Char.isWs() = this == ' ' || this == '\n' || this == '\r' || this == '\t'
 
@@ -276,7 +280,7 @@ internal abstract class AbstractJsonLexer(internal val configuration: JsonConfig
     abstract fun skipWhitespaces(): Int
 
     open fun peekLeadingMatchingValue(keyToMatch: String, isLenient: Boolean): String? {
-        val positionSnapshot = currentPosition
+        markedPosition = currentPosition
         try {
             if (consumeNextToken() != TC_BEGIN_OBJ) return null // Malformed JSON, bailout
             val firstKey = peekString(isLenient)
@@ -286,7 +290,8 @@ internal abstract class AbstractJsonLexer(internal val configuration: JsonConfig
             return peekString(isLenient)
         } finally {
             // Restore the position
-            currentPosition = positionSnapshot
+            currentPosition = markedPosition
+            markedPosition = -1
             discardPeeked()
         }
     }
